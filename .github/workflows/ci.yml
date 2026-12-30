@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,13 +24,13 @@ jobs:
       matrix:
         node-version: [22]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
         with:
           version: 9
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
@@ -53,6 +54,8 @@ jobs:
           fi
 
       - name: Upload artifact
+        # upload-pages-artifact 未建本地镜像且仅服务 Pages——只在 GitHub 侧执行；质量门（TS/ESLint/测试/构建）双侧都跑
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -60,7 +63,8 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: quality
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.server_url == 'https://github.com'
+
     runs-on: ubuntu-latest
     environment:
       name: github-pages
