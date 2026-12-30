@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   quality:
-    if: github.server_url == 'https://github.com'  # Pages/浏览器/镜像系 action 只在 GitHub 侧
     name: Quality Gates
     runs-on: ubuntu-latest
     strategy:
@@ -54,6 +53,8 @@ jobs:
           fi
 
       - name: Upload artifact
+        # upload-pages-artifact 未建本地镜像且仅服务 Pages——只在 GitHub 侧执行；质量门（TS/ESLint/测试/构建）双侧都跑
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
